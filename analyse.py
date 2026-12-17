@@ -33,10 +33,13 @@ pivot = df_laender.pivot(
 )
 
 # 7. Veränderung zwischen 2014 und 2024 berechnen
+# Länder mit sehr tiefer Inzidenz (< 10 im Jahr 2014) ausschliessen,
+# da kleine Schwankungen dort zu extremen Prozentwerten führen
 vergleich = pivot[[2014, 2024]].copy()
+vergleich = vergleich[vergleich[2014] >= 10]
 vergleich["Differenz"] = vergleich[2024] - vergleich[2014]
 vergleich["Veränderung_%"] = (
-  vergleich["Differenz"] / vergleich[2014].replace(0, float("nan")) * 100
+  vergleich["Differenz"] / vergleich[2014] * 100
 ).round(2)
 
 # 8. Länder mit stärkstem Rückgang anzeigen
@@ -54,12 +57,10 @@ rueckgang.head(10)["Veränderung_%"].sort_values(ascending=False).plot(
   color="steelblue",
 )
 
-plt.title = "Stärkster prozentualer Rückgang der Tuberkulose-Inzidenz"
+plt.title("Stärkster prozentualer Rückgang der Tuberkulose-Inzidenz (2014–2024)")
 plt.ylabel("Land")
 plt.xlabel("Veränderung in Prozent (2014–2024)")
-plt.xticks(rotation=45, ha="right")
 plt.tight_layout()
 
 plt.savefig("tuberkulose-diagramm.png")
 plt.show()
-
